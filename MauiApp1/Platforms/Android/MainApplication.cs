@@ -2,7 +2,7 @@
 using Android.Runtime;
 using Microsoft.Maui;
 
-namespace MauiApp1
+namespace MOS
 {
     [Application]
     public class MainApplication : MauiApplication
@@ -12,6 +12,6 @@ namespace MauiApp1
         {
         }
 
-        protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+        protected override Microsoft.Maui.Hosting.MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
     }
 }

@@ -3,7 +3,7 @@ using System;
 using Microsoft.Maui.Controls;
 using MauiApp;
 
-namespace MauiApp1
+namespace MOS
 {
     public partial class MainPage : ContentPage
     {

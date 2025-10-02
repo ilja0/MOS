@@ -1,4 +1,4 @@
-﻿namespace MauiApp1
+﻿namespace MOS
 {
     public partial class AppShell : Shell
     {

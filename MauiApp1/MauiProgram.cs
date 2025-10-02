@@ -2,13 +2,13 @@
 using ZXing.Net.Maui.Controls;
 using CommunityToolkit.Maui;
 
-namespace MauiApp1
+namespace MOS
 {
     public static class MauiProgram
     {
-        public static MauiApp CreateMauiApp()
+        public static Microsoft.Maui.Hosting.MauiApp CreateMauiApp()
         {
-            var builder = MauiApp.CreateBuilder();
+            var builder = Microsoft.Maui.Hosting.MauiApp.CreateBuilder();
             builder.UseMauiApp<App>()
                 .UseBarcodeReader()
                 .ConfigureFonts(fonts =>

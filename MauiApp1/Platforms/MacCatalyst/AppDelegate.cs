@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace MauiApp1
+namespace MOS
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate
