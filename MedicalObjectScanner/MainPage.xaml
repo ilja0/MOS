@@ -25,10 +25,10 @@
                 SemanticProperties.Description="Welcome to dot net Multi platform App U I" />
 
             <Button
-                x:Name="CounterBtn"
-                Text="Click me" 
-                SemanticProperties.Hint="Counts the number of times you click"
-                Clicked="OnCounterClicked"
+                x:Name="CodeScannerBtn"
+                Text="Medical object scan" 
+                SemanticProperties.Hint="Start medical object scaner (mos)"
+                Clicked="CodeScannerClicked"
                 HorizontalOptions="Fill" />
         </VerticalStackLayout>
     </ScrollView>
