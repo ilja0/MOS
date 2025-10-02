@@ -14,12 +14,12 @@
                 SemanticProperties.Description="dot net bot in a hovercraft number nine" />
 
             <Label
-                Text="Hello, World!"
+                Text="MOS"
                 Style="{StaticResource Headline}"
                 SemanticProperties.HeadingLevel="Level1" />
 
             <Label
-                Text="Welcome to &#10;.NET Multi-platform App UI"
+                Text="Medical Object Scanner"
                 Style="{StaticResource SubHeadline}"
                 SemanticProperties.HeadingLevel="Level2"
                 SemanticProperties.Description="Welcome to dot net Multi platform App U I" />
@@ -29,6 +29,13 @@
                 Text="Medical object scan" 
                 SemanticProperties.Hint="Start medical object scaner (mos)"
                 Clicked="CodeScannerClicked"
+                HorizontalOptions="Fill" />
+
+            <Button
+                x:Name="GalleryBtn"
+                Text="Open Gallery" 
+                SemanticProperties.Hint="Open MOS Gallery"
+                Clicked="GalleryClicked"
                 HorizontalOptions="Fill" />
         </VerticalStackLayout>
     </ScrollView>
