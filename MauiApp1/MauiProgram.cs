@@ -1,5 +1,4 @@
-﻿using Microsoft.Maui;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
 using CommunityToolkit.Maui;
 
@@ -10,7 +9,9 @@ namespace MauiApp1
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
-            builder.UseMauiApp<App>().UseBarcodeReader().ConfigureFonts(fonts =>
+            builder.UseMauiApp<App>()
+                .UseBarcodeReader()
+                .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
