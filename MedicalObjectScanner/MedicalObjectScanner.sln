@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MedicalObjectScanner", "MedicalObjectScanner.csproj", "{62C3E1EC-D45B-4019-92AA-BFFA2C61338C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{62C3E1EC-D45B-4019-92AA-BFFA2C61338C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62C3E1EC-D45B-4019-92AA-BFFA2C61338C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62C3E1EC-D45B-4019-92AA-BFFA2C61338C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62C3E1EC-D45B-4019-92AA-BFFA2C61338C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {90D1458A-90E7-46BC-A126-384035E5D5D8}
+	EndGlobalSection
+EndGlobal
