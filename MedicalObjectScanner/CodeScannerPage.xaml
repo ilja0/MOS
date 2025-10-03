@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:barcode="clr-namespace:BarcodeScanning;assembly=BarcodeScanning.Native.Maui"
+             x:Class="MedicalObjectScanner.CodeScannerPage"
+             Title="QR Code Scanner">
+
+    <Grid RowDefinitions="*, Auto, Auto">
+        <!-- Camera View with Overlay -->
+        <Grid Grid.Row="0">
+            <barcode:CameraView 
+                x:Name="cameraView"
+                CameraEnabled="False"
+                CaptureQuality="Medium"
+                TorchOn="False"
+                VibrationOnDetected="True"
+                AimMode="False"
+                TapToFocusEnabled="True"/>
+            
+            <!-- Overlay on top of camera -->
+            <Grid>
+                <BoxView Color="Black" Opacity="0.5"/>
+                <Frame 
+                    WidthRequest="250"
+                    HeightRequest="250"
+                    CornerRadius="10"
+                    BorderColor="White"
+                    HasShadow="False"
+                    BackgroundColor="Transparent"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                    <Label 
+                        Text="Scan QR Code"
+                        TextColor="White"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"/>
+                </Frame>
+            </Grid>
+        </Grid>
+
+        <!-- Result Display -->
+        <Frame 
+            Grid.Row="1"
+            Margin="20"
+            Padding="15"
+            BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}"
+            CornerRadius="10"
+            HasShadow="True">
+            <VerticalStackLayout Spacing="10">
+                <Label 
+                    Text="Scanned Code:"
+                    FontAttributes="Bold"
+                    FontSize="16"/>
+                <Label 
+                    x:Name="ResultLabel"
+                    Text="No code scanned yet"
+                    FontSize="14"
+                    LineBreakMode="WordWrap"/>
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- Control Buttons -->
+        <HorizontalStackLayout 
+            Grid.Row="2"
+            Margin="20,0,20,20"
+            Spacing="10"
+            HorizontalOptions="Fill">
+            <Button 
+                x:Name="TorchButton"
+                Text="Toggle Torch"
+                Clicked="OnTorchClicked"
+                HorizontalOptions="FillAndExpand"/>
+            <Button 
+                x:Name="BackButton"
+                Text="Back"
+                Clicked="OnBackClicked"
+                HorizontalOptions="FillAndExpand"/>
+        </HorizontalStackLayout>
+    </Grid>
+
+</ContentPage>

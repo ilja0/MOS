@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-//using ZXing.Net.Maui.Controls;
+using BarcodeScanning;
 
 namespace MedicalObjectScanner
 {
@@ -10,7 +10,7 @@ namespace MedicalObjectScanner
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-               // .UseBarcodeReader()
+                .UseBarcodeScanning()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
