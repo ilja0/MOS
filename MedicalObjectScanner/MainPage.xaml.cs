@@ -17,6 +17,7 @@
         private async void GalleryClicked(object? sender, EventArgs e)
         {
             await Navigation.PushAsync(new GalleryPage());
+        
         }
     }
 }

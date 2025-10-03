@@ -9,7 +9,12 @@ namespace MedicalObjectScanner
     public partial class GalleryPage
     {
 
-        private void PicClick(object? sender, EventArgs e)
+        public GalleryPage()
+        {
+            InitializeComponent();
+        }
+
+        private void CodeScannerClicked(object? sender, EventArgs e)
         {
             //this.MainPage = new CodeScanner();
             //MainPage = new NavigationPage(new CodeScanner());
