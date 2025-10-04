@@ -13,6 +13,7 @@ namespace MedicalObjectScanner
                // .UseBarcodeReader()
                 .ConfigureFonts(fonts =>
                 {
+                    fonts.AddFont("Exo2-Regular.ttf", "Exo2Regular");
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
