@@ -27,10 +27,9 @@
             // oder AnimateBot(); wenn du nur einmal animieren willst
         }
 
-        private void CodeScannerClicked(object? sender, EventArgs e)
+        private async void CodeScannerClicked(object? sender, EventArgs e)
         {
-            //this.MainPage = new CodeScanner();
-            //MainPage = new NavigationPage(new CodeScanner());
+            await Navigation.PushAsync(new ScannerPage());
         }
 
         private async void GalleryClicked(object? sender, EventArgs e)
