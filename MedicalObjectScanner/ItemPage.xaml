@@ -10,19 +10,11 @@
             FontAttributes="Bold"
             HorizontalOptions="Center" />
 
-        <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="10" ColumnSpacing="10">
-            <Label Grid.Row="0" Grid.Column="0" Text="GTIN:" FontAttributes="Bold" />
-            <Label Grid.Row="0" Grid.Column="1" x:Name="GtinLabel" />
-
-            <Label Grid.Row="1" Grid.Column="0" Text="Ablaufdatum:" FontAttributes="Bold" />
-            <Label Grid.Row="1" Grid.Column="1" x:Name="ExpiryLabel" />
-
-            <Label Grid.Row="2" Grid.Column="0" Text="LOT:" FontAttributes="Bold" />
-            <Label Grid.Row="2" Grid.Column="1" x:Name="LotLabel" />
-
-            <Label Grid.Row="3" Grid.Column="0" Text="Seriennummer:" FontAttributes="Bold" />
-            <Label Grid.Row="3" Grid.Column="1" x:Name="SerialLabel" />
-        </Grid>
+        <!-- In ItemPage.xaml -->
+        <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" />
+        <Label Text="{Binding ExpiryDate, StringFormat='Ablaufdatum: {0}'}" />
+        <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" />
+        <Label Text="{Binding SerialNumber, StringFormat='Serial Number: {0}'}" />
 
         <Button Text="Zurueck zum Scanner" Clicked="OnBackButtonClicked" Margin="0,20,0,0"/>
 
