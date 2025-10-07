@@ -10,12 +10,14 @@
         <Grid Grid.Row="0">
             <barcode:CameraView 
                 x:Name="cameraView"
-                CameraEnabled="False"
+                CameraEnabled="True"
                 CaptureQuality="Medium"
                 TorchOn="False"
                 VibrationOnDetected="True"
                 AimMode="False"
-                TapToFocusEnabled="True"/>
+                TapToFocusEnabled="True"
+                OnDetectionFinished="CameraView_OnDetectionFinished"
+                />
             
             <!-- Overlay on top of camera -->
             <Grid>
@@ -27,13 +29,13 @@
                     BorderColor="White"
                     HasShadow="False"
                     BackgroundColor="Transparent"
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center">
+                    HorizontalOptions="FillAndExpand"
+                    VerticalOptions="FillAndExpand">
                     <Label 
                         Text="Scan QR Code"
                         TextColor="White"
-                        HorizontalOptions="Center"
-                        VerticalOptions="Center"/>
+                        HorizontalOptions="FillAndExpand"
+                        VerticalOptions="FillAndExpand"/>
                 </Frame>
             </Grid>
         </Grid>

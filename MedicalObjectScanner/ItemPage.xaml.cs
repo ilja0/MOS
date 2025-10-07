@@ -10,7 +10,7 @@ namespace MedicalObjectScanner
     {
         // Wir verwenden hier direkt die MedicalProductData-Klasse von deiner ScannerPage.
         // Stelle sicher, dass sie public ist, damit wir von hier aus darauf zugreifen können.
-        public ItemPage(ScannerPage.MedicalProductData productData)
+        public ItemPage(MedicalProductData productData)
         {
             InitializeComponent();
 

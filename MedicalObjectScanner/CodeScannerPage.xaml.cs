@@ -1,6 +1,6 @@
-using BarcodeScanning;
 using System.Diagnostics;
 using System.Reflection;
+using BarcodeScanning;
 
 namespace MedicalObjectScanner
 {
@@ -10,46 +10,25 @@ namespace MedicalObjectScanner
         {
             InitializeComponent();
             
-            // Subscribe to the barcode detection event using reflection to find the correct event
-            SubscribeToBarcodeDetection();
+           
+            
         }
 
-        private void SubscribeToBarcodeDetection()
+        
+
+        private void CameraView_OnDetectionFinished(object sender, OnDetectionFinishedEventArg e)
         {
-            // Find and subscribe to the detection event
-            var cameraViewType = cameraView.GetType();
-            var events = cameraViewType.GetEvents();
-            
-            foreach (var evt in events)
-            {
-                Debug.WriteLine($"Event found: {evt.Name}");
-                if (evt.Name.Contains("Detect", StringComparison.OrdinalIgnoreCase))
-                {
-                    try
-                    {
-                        // Create a delegate for the event
-                        var handler = Delegate.CreateDelegate(
-                            evt.EventHandlerType,
-                            this,
-                            nameof(OnBarcodesDetected));
-                        evt.AddEventHandler(cameraView, handler);
-                        Debug.WriteLine($"Subscribed to event: {evt.Name}");
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.WriteLine($"Failed to subscribe to {evt.Name}: {ex.Message}");
-                    }
-                }
-            }
+            OnBarcodesDetected(sender, e);
         }
+
 
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            
+            cameraView.CameraEnabled = true;
             // Request camera permission
             var status = await Permissions.RequestAsync<Permissions.Camera>();
+            var statusVibrate = await Permissions.RequestAsync<Permissions.Vibrate>();
             
             if (status != PermissionStatus.Granted)
             {
