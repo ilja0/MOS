@@ -21,7 +21,7 @@
             
             <!-- Overlay on top of camera -->
             <Grid>
-                <BoxView Color="Black" Opacity="0.5"/>
+             
                 <Frame 
                     WidthRequest="250"
                     HeightRequest="250"
