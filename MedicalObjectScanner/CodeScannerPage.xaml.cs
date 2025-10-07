@@ -1,4 +1,4 @@
-using System.Diagnostics;
+ï»¿using System.Diagnostics;
 using System.Reflection;
 using BarcodeScanning;
 using System.Linq;
@@ -50,7 +50,7 @@ namespace MedicalObjectScanner
             }
             catch
             {
-                return yymmdd; // Im Fehlerfall einfach Originalwert zurückgeben
+                return yymmdd; // Im Fehlerfall einfach Originalwert zurÃ¼ckgeben
             }
         }
 
@@ -61,7 +61,7 @@ namespace MedicalObjectScanner
 
             while (index < data.Length)
             {
-                // Lies die nächsten zwei Ziffern als möglichen AI
+                // Lies die nÃ¤chsten zwei Ziffern als mÃ¶glichen AI
                 string ai = data.Substring(index, 2);
                 index += 2;
 
@@ -71,20 +71,20 @@ namespace MedicalObjectScanner
                 {
                     case "01": length = 14; break; // GTIN
                     case "17": length = 6; break;  // Expiry Date (YYMMDD)
-                    case "10": // Lot Number (variable Länge, bis zum nächsten AI)
+                    case "10": // Lot Number (variable LÃ¤nge, bis zum nÃ¤chsten AI)
                         {
                             int nextAI = FindNextAI(data, index);
                             length = (nextAI == -1) ? data.Length - index : nextAI - index;
                             break;
                         }
-                    case "21": // Serial Number (variable Länge, bis zum nächsten AI)
+                    case "21": // Serial Number (variable LÃ¤nge, bis zum nÃ¤chsten AI)
                         {
                             int nextAI = FindNextAI(data, index);
                             length = (nextAI == -1) ? data.Length - index : nextAI - index;
                             break;
                         }
                     default:
-                        // Unbekannter oder nicht unterstützter AI – abbrechen oder überspringen
+                        // Unbekannter oder nicht unterstÃ¼tzter AI â€“ abbrechen oder Ã¼berspringen
                         return result;
                 }
 
@@ -96,7 +96,7 @@ namespace MedicalObjectScanner
                 }
                 else
                 {
-                    break; // unvollständige Daten
+                    break; // unvollstÃ¤ndige Daten
                 }
             }
 
@@ -105,7 +105,7 @@ namespace MedicalObjectScanner
 
         private int FindNextAI(string data, int startIndex)
         {
-            // GS1-AIs sind immer zwei Ziffern (und manche auch 3–4)
+            // GS1-AIs sind immer zwei Ziffern (und manche auch 3â€“4)
             // Wir durchsuchen den Rest des Strings nach einer neuen AI
             for (int i = startIndex; i < data.Length - 1; i++)
             {
@@ -129,7 +129,7 @@ namespace MedicalObjectScanner
             string patternStart = $"({ai})";
             int startIndex = data.IndexOf(patternStart);
 
-            // Wenn der AI nicht gefunden wird, gib null zurück.
+            // Wenn der AI nicht gefunden wird, gib null zurÃ¼ck.
             if (startIndex == -1)
             {
                 return null;
@@ -138,7 +138,7 @@ namespace MedicalObjectScanner
             // Der eigentliche Wert beginnt nach dem AI, z.B. nach "(01)".
             startIndex += patternStart.Length;
 
-            // Finde das Ende des Wertes. Das ist entweder der Beginn des nächsten AIs
+            // Finde das Ende des Wertes. Das ist entweder der Beginn des nÃ¤chsten AIs
             // oder das Ende des gesamten Strings.
             int endIndex = data.IndexOf('(', startIndex);
 
@@ -154,18 +154,21 @@ namespace MedicalObjectScanner
             }
         }
 
+
+
+
         private void ProcessBarcode(string scannedData)
         {
             // 1. Wir versuchen, die Daten zu parsen (extrahieren).
             var medicalData = ParseGS1Data(scannedData);
 
-            // 2. Wir prüfen, ob alle vier benötigten Felder gefunden wurden.
+            // 2. Wir prÃ¼fen, ob alle vier benÃ¶tigten Felder gefunden wurden.
             if (!string.IsNullOrEmpty(medicalData.GTIN) &&
                 !string.IsNullOrEmpty(medicalData.ExpiryDate) &&
                 !string.IsNullOrEmpty(medicalData.LotNumber) &&
                 !string.IsNullOrEmpty(medicalData.SerialNumber))
             {
-                // 3. WENN JA: Auf dem UI-Thread zur nächsten Seite navigieren.
+                // 3. WENN JA: Auf dem UI-Thread zur nÃ¤chsten Seite navigieren.
                 MainThread.BeginInvokeOnMainThread(async () =>
                 {
                     Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(200));
@@ -177,7 +180,7 @@ namespace MedicalObjectScanner
                 // 4. WENN NEIN: Dem Benutzer anzeigen, was fehlt.
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    ResultLabel.Text = "Unvollständige Daten. Bitte erneut scannen.";
+                    ResultLabel.Text = "UnvollstÃ¤ndige Daten. Bitte erneut scannen.";
                 });
             }
         }
@@ -190,7 +193,7 @@ namespace MedicalObjectScanner
                 // KORREKTUR 2: .FirstOrDefault() statt [0] verwenden
                 var firstBarcode = e.BarcodeResults.FirstOrDefault();
 
-                // Wir prüfen, ob das Element auch wirklich existiert (sollte es, wegen der Count-Prüfung)
+                // Wir prÃ¼fen, ob das Element auch wirklich existiert (sollte es, wegen der Count-PrÃ¼fung)
                 if (firstBarcode is not null)
                 {
                     ProcessBarcode(firstBarcode.DisplayValue);
