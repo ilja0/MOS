@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using ZXing.Net.Maui.Controls;
+using BarcodeScanning;
 
 namespace MedicalObjectScanner
 {
@@ -16,7 +16,7 @@ namespace MedicalObjectScanner
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 })
-                .UseBarcodeReader();
+                .UseBarcodeScanning();
 
 #if DEBUG
     		builder.Logging.AddDebug();

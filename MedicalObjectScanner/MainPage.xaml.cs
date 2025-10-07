@@ -29,7 +29,7 @@
 
         private async void CodeScannerClicked(object? sender, EventArgs e)
         {
-            await Navigation.PushAsync(new ScannerPage());
+            await Navigation.PushAsync(new CodeScannerPage());
         }
 
         private async void GalleryClicked(object? sender, EventArgs e)
