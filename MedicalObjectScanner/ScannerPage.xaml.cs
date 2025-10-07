@@ -15,8 +15,7 @@ namespace MedicalObjectScanner
             barcodeReader.Options = new ZXing.Net.Maui.BarcodeReaderOptions
             {
                 Formats = ZXing.Net.Maui.BarcodeFormat.DataMatrix |
-                          ZXing.Net.Maui.BarcodeFormat.QrCode |
-                          ZXing.Net.Maui.BarcodeFormat.PharmaCode,
+                          ZXing.Net.Maui.BarcodeFormat.QrCode ,
 
                 AutoRotate = true,
                 Multiple = false,
@@ -45,11 +44,13 @@ namespace MedicalObjectScanner
                               $"Seriennummer: {parsed.SerialNumber}";
 
 
-                barcodeReader.IsTorchOn = false; 
+                barcodeReader.IsTorchOn = false;
+                barcodeReader.IsDetecting = false;
 
                 await DisplayAlert("Medizinprodukt erkannt", info, "OK");
 
-                await Navigation.PopAsync();
+                await Navigation.PushAsync(new ItemPage(parsed));
+                barcodeReader.IsDetecting = true;
             });
         }
 

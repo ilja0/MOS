@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MedicalObjectScanner.ItemPage"
+             Title="Produktdetails">
+    <VerticalStackLayout Spacing="10" Padding="20">
+        <Label 
+            Text="Medizinprodukt erkannt"
+            FontSize="Large"
+            FontAttributes="Bold"
+            HorizontalOptions="Center" />
+
+        <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="10" ColumnSpacing="10">
+            <Label Grid.Row="0" Grid.Column="0" Text="GTIN:" FontAttributes="Bold" />
+            <Label Grid.Row="0" Grid.Column="1" x:Name="GtinLabel" />
+
+            <Label Grid.Row="1" Grid.Column="0" Text="Ablaufdatum:" FontAttributes="Bold" />
+            <Label Grid.Row="1" Grid.Column="1" x:Name="ExpiryLabel" />
+
+            <Label Grid.Row="2" Grid.Column="0" Text="LOT:" FontAttributes="Bold" />
+            <Label Grid.Row="2" Grid.Column="1" x:Name="LotLabel" />
+
+            <Label Grid.Row="3" Grid.Column="0" Text="Seriennummer:" FontAttributes="Bold" />
+            <Label Grid.Row="3" Grid.Column="1" x:Name="SerialLabel" />
+        </Grid>
+
+        <Button Text="Zurueck zum Scanner" Clicked="OnBackButtonClicked" Margin="0,20,0,0"/>
+
+        <Button Text="In Gallery Speichern" Clicked="OnSaveInfoClicked" Margin="0,20,0,0"/>
+    </VerticalStackLayout>
+</ContentPage>
