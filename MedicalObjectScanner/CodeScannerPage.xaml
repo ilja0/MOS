@@ -5,6 +5,29 @@
              x:Class="MedicalObjectScanner.CodeScannerPage"
              Title="QR Code Scanner">
 
+    <ContentPage.Resources>
+
+        <RadialGradientBrush x:Key="ButtonBackgroundGradient">
+            <GradientStop Color="#512BD4" Offset="0.0" />
+            <GradientStop Color="#7B5DFF" Offset="1.0" />
+        </RadialGradientBrush>
+
+        <Style x:Key="ButtonStyle" TargetType="Button">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontFamily" Value="Exo2Regular" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="15" />
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="Label">
+            <Setter Property="FontFamily" Value="Exo2Regular" />
+        </Style>
+
+
+    </ContentPage.Resources>
+
+
     <Grid RowDefinitions="*, Auto, Auto">
         <!-- Camera View with Overlay -->
         <Grid Grid.Row="0">
@@ -51,10 +74,12 @@
             <VerticalStackLayout Spacing="10">
                 <Label 
                     Text="Scanned Code:"
+                        Style="{StaticResource Headline}"
                     FontAttributes="Bold"
                     FontSize="16"/>
                 <Label 
                     x:Name="ResultLabel"
+                     Style="{StaticResource SubHeadline}"
                     Text="No code scanned yet"
                     FontSize="14"
                     LineBreakMode="WordWrap"/>
@@ -71,12 +96,16 @@
                 x:Name="TorchButton"
                 Text="Toggle Torch"
                 Clicked="OnTorchClicked"
-                HorizontalOptions="FillAndExpand"/>
+                HorizontalOptions="FillAndExpand"
+                Style="{StaticResource ButtonStyle}"
+                Background="{StaticResource ButtonBackgroundGradient}" />
             <Button 
                 x:Name="BackButton"
                 Text="Back"
                 Clicked="OnBackClicked"
-                HorizontalOptions="FillAndExpand"/>
+                HorizontalOptions="FillAndExpand"
+                Style="{StaticResource ButtonStyle}"
+                Background="{StaticResource ButtonBackgroundGradient}" />
         </HorizontalStackLayout>
     </Grid>
 

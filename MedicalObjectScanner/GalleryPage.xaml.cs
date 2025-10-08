@@ -1,12 +1,16 @@
-﻿using Microsoft.Maui.Controls;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using MedicalObjectScanner;
+using Microsoft.Maui.Controls;
 
 namespace MedicalObjectScanner
 {
+
     public partial class GalleryPage : ContentPage
     {
+        private ObservableCollection<MedicalProductData> products;
+
         public GalleryPage()
         {
             InitializeComponent();
@@ -15,7 +19,8 @@ namespace MedicalObjectScanner
 
         private async void LoadProducts()
         {
-            var products = await ProductStorage.LoadAsync();
+            var loadedProducts = await ProductStorage.LoadAsync();
+            products = new ObservableCollection<MedicalProductData>(loadedProducts);
             ProductsListView.ItemsSource = products;
         }
 
@@ -31,6 +36,19 @@ namespace MedicalObjectScanner
                     "OK");
 
                 ((ListView)sender).SelectedItem = null;
+            }
+        }
+
+        private async void OnDeleteSwipeItemInvoked(object sender, EventArgs e)
+        {
+            if (sender is SwipeItem swipeItem && swipeItem.BindingContext is MedicalProductData productToDelete)
+            {
+                bool confirm = await DisplayAlert("Löschen", $"Produkt mit GTIN {productToDelete.GTIN} wirklich löschen?", "Ja", "Nein");
+                if (confirm)
+                {
+                    products.Remove(productToDelete);
+                    await ProductStorage.SaveAsync(products.ToList());
+                }
             }
         }
     }

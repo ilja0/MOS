@@ -3,26 +3,51 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MedicalObjectScanner.ItemPage"
              Title="Produktdetails">
+
+    <ContentPage.Resources>
+
+        <RadialGradientBrush x:Key="ButtonBackgroundGradient">
+            <GradientStop Color="#512BD4" Offset="0.0" />
+            <GradientStop Color="#7B5DFF" Offset="1.0" />
+        </RadialGradientBrush>
+
+        <Style x:Key="ButtonStyle" TargetType="Button">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontFamily" Value="Exo2Regular" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="15" />
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="Label">
+            <Setter Property="FontFamily" Value="Exo2Regular" />
+        </Style>
+
+
+    </ContentPage.Resources>
+    
+    
     <VerticalStackLayout Spacing="10" Padding="20">
         <Label 
             Text="Medizinprodukt erkannt"
+            Style="{StaticResource Headline}"
             FontSize="Large"
             FontAttributes="Bold"
             HorizontalOptions="Center" />
 
         <!-- In ItemPage.xaml -->
-        <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" />
-        <Label Text="{Binding ExpiryDate, StringFormat='Ablaufdatum: {0}'}" />
-        <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" />
-        <Label Text="{Binding SerialDisplay}" />
-
- 
+        <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
+        <Label Text="{Binding ExpiryDate, StringFormat='Ablaufdatum: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
+        <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
+        <Label Text="{Binding SerialDisplay}" Style="{StaticResource SubHeadline} " Scale="0.7" />
 
 
 
 
-        <Button Text="Zurueck zum Scanner" Clicked="OnBackButtonClicked" Margin="0,20,0,0"/>
 
-        <Button Text="In Gallery Speichern" Clicked="OnSaveInfoClicked" Margin="0,20,0,0"/>
+
+        <Button Text="Zurueck zum Scanner" Clicked="OnBackButtonClicked" Margin="0,20,0,0" Style="{StaticResource ButtonStyle}" Background="{StaticResource ButtonBackgroundGradient}" />
+
+        <Button Text="In Gallery Speichern" Clicked="OnSaveInfoClicked" Margin="0,20,0,0"  Style="{StaticResource ButtonStyle}" Background="{StaticResource ButtonBackgroundGradient}" />
     </VerticalStackLayout>
 </ContentPage>
