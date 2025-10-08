@@ -22,6 +22,7 @@ namespace MedicalObjectScanner
             // direkt auf die Daten zugreifen willst, z.B. mit <Label Text="{Binding GTIN}" />
             this.BindingContext = _productData;
 
+
             // Alternativ kannst du die Labels auch direkt im Code füllen, wie du es hattest.
             // Beides funktioniert. Der BindingContext ist oft flexibler.
             // GtinLabel.Text = _productData.GTIN ?? "Nicht gefunden";

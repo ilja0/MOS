@@ -17,6 +17,12 @@ namespace MedicalObjectScanner
         {
             return $"GTIN: {GTIN}, Serial: {SerialNumber}";
         }
+
+        public string SerialDisplay =>
+    string.IsNullOrWhiteSpace(SerialNumber)
+        ? "Keine Seriennummer vorhanden"
+        : $"Seriennummer: {SerialNumber}";
+
     }
 
 

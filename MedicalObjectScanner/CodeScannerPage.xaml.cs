@@ -214,8 +214,9 @@ namespace MedicalObjectScanner
 
         private bool IsValidAI(string ai)
         {
-            return ai == "01" || ai == "17" || ai == "10" || ai == "21";
+            return ai == "01" || ai == "17" || ai == "10" || ai == "21" || ai == "30" || ai == "240" || ai == "250";
         }
+
 
         private int FindNextAIOrSeparator(string data, int startIndex)
         {
@@ -327,7 +328,7 @@ namespace MedicalObjectScanner
                 if (string.IsNullOrEmpty(medicalData.GTIN)) missingFields.Add("GTIN");
                 if (string.IsNullOrEmpty(medicalData.ExpiryDate)) missingFields.Add("Expiry Date");
                 if (string.IsNullOrEmpty(medicalData.LotNumber)) missingFields.Add("Lot Number");
-                if (string.IsNullOrEmpty(medicalData.SerialNumber)) missingFields.Add("Serial Number");
+                //   if (string.IsNullOrEmpty(medicalData.SerialNumber)) missingFields.Add("Serial Number"); Damit Serien Nummer Optional ist da es die nicht immer gibt 
 
                 if (!missingFields.Any())
                 {
@@ -346,6 +347,7 @@ namespace MedicalObjectScanner
                         }
                     });
                 }
+
                 else
                 {
                     await MainThread.InvokeOnMainThreadAsync(() =>

@@ -14,7 +14,12 @@
         <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" />
         <Label Text="{Binding ExpiryDate, StringFormat='Ablaufdatum: {0}'}" />
         <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" />
-        <Label Text="{Binding SerialNumber, StringFormat='Serial Number: {0}'}" />
+        <Label Text="{Binding SerialDisplay}" />
+
+ 
+
+
+
 
         <Button Text="Zurueck zum Scanner" Clicked="OnBackButtonClicked" Margin="0,20,0,0"/>
 
