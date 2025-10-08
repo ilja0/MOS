@@ -1,18 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MedicalObjectScanner.GalleryPage">
+             x:Class="MedicalObjectScanner.GalleryPage"
+             Title="Gespeicherte Produkte">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
+    <ContentPage.Content>
+        <StackLayout Padding="10">
 
-            <Label
-                Text="MOS Gallery"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="Gespeicherte medizinische Produkte"
+                   FontAttributes="Bold"
+                   FontSize="20"
+                   Margin="0,0,0,10" />
 
+            <ListView x:Name="ProductsListView"
+                      ItemSelected="ProductsListView_ItemSelected"
+                      SeparatorVisibility="Default"
+                      HasUnevenRows="True">
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Frame Margin="0,5"
+                                   Padding="10"
+                                   CornerRadius="8"                       
+                                   BorderColor="#cccccc"
+                                   BackgroundColor="#302F2F">
+                                <StackLayout>
+                                    <Label Text="{Binding GTIN}" 
+                                           FontAttributes="Bold"
+                                           FontSize="16" />
+                                    <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}"
+                                           FontSize="14" />
+                                    <Label Text="{Binding ExpiryDate, StringFormat='EXP: {0:yyyy-MM-dd}'}"
+                                           FontSize="14" />
+                                    <Label Text="{Binding SerialNumber, StringFormat='Serial: {0}'}"
+                                           FontSize="14" />
+                                </StackLayout>
+                            </Frame>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+
+            </ListView>
+
+        </StackLayout>
+    </ContentPage.Content>
 </ContentPage>

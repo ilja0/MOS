@@ -2,6 +2,8 @@
 using System.Reflection;
 using BarcodeScanning;
 using System.Linq;
+using MedicalObjectScanner;
+
 
 namespace MedicalObjectScanner
 {
@@ -172,7 +174,10 @@ namespace MedicalObjectScanner
                 MainThread.BeginInvokeOnMainThread(async () =>
                 {
                     Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(200));
+                    await ProductStorage.AddAsync(medicalData);
                     await Navigation.PushAsync(new ItemPage(medicalData));
+
+
                 });
             }
             else

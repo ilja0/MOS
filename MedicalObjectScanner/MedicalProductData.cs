@@ -12,5 +12,12 @@ namespace MedicalObjectScanner
         public string ExpiryDate { get; set; }
         public string LotNumber { get; set; }
         public string SerialNumber { get; set; }
+
+        public override string ToString()
+        {
+            return $"GTIN: {GTIN}, Serial: {SerialNumber}";
+        }
     }
+
+
 }
