@@ -13,6 +13,10 @@ namespace MedicalObjectScanner
         public string LotNumber { get; set; }
         public string SerialNumber { get; set; }
 
+        public DateTime ScannedAt { get; set; } = DateTime.Now;
+
+        public bool IsFavorite { get; set; } = false;
+
         public override string ToString()
         {
             return $"GTIN: {GTIN}, Serial: {SerialNumber}";

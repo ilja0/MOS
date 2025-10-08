@@ -1,66 +1,85 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:MedicalObjectScanner"
              x:Class="MedicalObjectScanner.GalleryPage"
-             Title="Gespeicherte Produkte">
+             Title="MOS Gallery">
 
     <ContentPage.Resources>
-
-        <RadialGradientBrush x:Key="ButtonBackgroundGradient">
-            <GradientStop Color="#512BD4" Offset="0.0" />
-            <GradientStop Color="#7B5DFF" Offset="1.0" />
-        </RadialGradientBrush>
-
-        <Style x:Key="ButtonStyle" TargetType="Button">
-            <Setter Property="TextColor" Value="White" />
-            <Setter Property="FontFamily" Value="Exo2Regular" />
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="15" />
-        </Style>
-
-        <Style x:Key="LabelStyle" TargetType="Label">
-            <Setter Property="FontFamily" Value="Exo2Regular" />
-        </Style>
-
-
+        <local:FavoriteTextConverter x:Key="FavoriteTextConverter" />
+        <local:FavoriteColorConverter x:Key="FavoriteColorConverter" />
     </ContentPage.Resources>
 
     <ContentPage.Content>
         <StackLayout Padding="10">
 
-            <Label Text="Medical Products Gallery"
-                   FontAttributes="Bold"
-                   FontSize="20"
-                   Margin="0,0,0,10" />
-
             <ListView x:Name="ProductsListView"
                       ItemSelected="ProductsListView_ItemSelected"
                       SeparatorVisibility="Default"
                       HasUnevenRows="True">
-
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <ViewCell>
                             <SwipeView>
+
+                                <!-- Favorisieren (LEFT) -->
+                                <SwipeView.LeftItems>
+                                    <SwipeItems Mode="Reveal">
+                                        <SwipeItemView Invoked="OnFavoriteSwipeItemInvoked">
+                                            <Frame CornerRadius="10"
+                                                   Padding="10"
+                                                   Margin="5"
+                                                   BackgroundColor="{Binding IsFavorite, Converter={StaticResource FavoriteColorConverter}}"
+                                                   HasShadow="True">
+                                                <Label Text="{Binding IsFavorite, Converter={StaticResource FavoriteTextConverter}}"
+                                                       TextColor="Black"
+                                                       FontAttributes="Bold"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"/>
+                                            </Frame>
+                                        </SwipeItemView>
+                                    </SwipeItems>
+                                </SwipeView.LeftItems>
+
+                                <!-- Löschen (RIGHT) -->
                                 <SwipeView.RightItems>
                                     <SwipeItems Mode="Reveal">
-                                        <SwipeItem Text="Löschen 🗑️" BackgroundColor="Red" Invoked="OnDeleteSwipeItemInvoked"/>
+                                        <SwipeItemView Invoked="OnDeleteSwipeItemInvoked">
+                                            <Frame CornerRadius="10"
+                                                   Padding="10"
+                                                   Margin="5"
+                                                   BackgroundColor="Red"
+                                                   HasShadow="True">
+                                                <Label Text="Löschen 🗑️"
+                                                       TextColor="White"
+                                                       FontAttributes="Bold"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"/>
+                                            </Frame>
+                                        </SwipeItemView>
                                     </SwipeItems>
                                 </SwipeView.RightItems>
-                                <Frame Margin="0,5" Padding="10" CornerRadius="8" BorderColor="#cccccc" BackgroundColor="#302F2F">
+
+                                <!-- Inhalt der Karte -->
+                                <Frame Margin="0,5"
+                                       Padding="10"
+                                       CornerRadius="8"
+                                       BorderColor="#6E00FF"
+                                       BackgroundColor="#302F2F">
                                     <StackLayout>
                                         <Label Text="{Binding GTIN}" FontAttributes="Bold" FontSize="16" />
                                         <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" FontSize="14" />
-                                        <Label Text="{Binding ExpiryDate, StringFormat='EXP: {0:yyyy-MM-dd}'}" FontSize="14" />
+                                        <Label Text="{Binding ExpiryDate, StringFormat='EXP: {0}'}" FontSize="14" />
                                         <Label Text="{Binding SerialNumber, StringFormat='Serial: {0}'}" FontSize="14" />
                                     </StackLayout>
                                 </Frame>
+
                             </SwipeView>
                         </ViewCell>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+
         </StackLayout>
     </ContentPage.Content>
 </ContentPage>

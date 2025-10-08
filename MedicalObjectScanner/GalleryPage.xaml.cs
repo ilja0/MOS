@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using MedicalObjectScanner;
+using System.Globalization;
+using System.Linq;
 using Microsoft.Maui.Controls;
 
 namespace MedicalObjectScanner
 {
-
     public partial class GalleryPage : ContentPage
     {
         private ObservableCollection<MedicalProductData> products;
@@ -15,14 +15,35 @@ namespace MedicalObjectScanner
         {
             InitializeComponent();
             LoadProducts();
+
+            if (!Resources.ContainsKey("FavoriteTextConverter"))
+                Resources.Add("FavoriteTextConverter", new FavoriteTextConverter());
+
+            if (!Resources.ContainsKey("FavoriteColorConverter"))
+                Resources.Add("FavoriteColorConverter", new FavoriteColorConverter());
         }
 
         private async void LoadProducts()
         {
             var loadedProducts = await ProductStorage.LoadAsync();
             products = new ObservableCollection<MedicalProductData>(loadedProducts);
+            SortProducts(); // 🔥 SORTIERUNG DIREKT HIER
             ProductsListView.ItemsSource = products;
         }
+
+
+        private void SortProducts()
+        {
+            var sorted = products
+                .OrderByDescending(p => p.IsFavorite) // true (1) zuerst
+                .ThenByDescending(p => p.ScannedAt)   // neueste zuerst
+                .ToList();
+
+            products.Clear();
+            foreach (var item in sorted)
+                products.Add(item);
+        }
+
 
         private void ProductsListView_ItemSelected(object sender, SelectedItemChangedEventArgs e)
         {
@@ -41,7 +62,7 @@ namespace MedicalObjectScanner
 
         private async void OnDeleteSwipeItemInvoked(object sender, EventArgs e)
         {
-            if (sender is SwipeItem swipeItem && swipeItem.BindingContext is MedicalProductData productToDelete)
+            if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData productToDelete)
             {
                 bool confirm = await DisplayAlert("Löschen", $"Produkt mit GTIN {productToDelete.GTIN} wirklich löschen?", "Ja", "Nein");
                 if (confirm)
@@ -51,5 +72,46 @@ namespace MedicalObjectScanner
                 }
             }
         }
+
+        private async void OnFavoriteSwipeItemInvoked(object sender, EventArgs e)
+        {
+            if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData product)
+            {
+                product.IsFavorite = !product.IsFavorite;
+                SortProducts();
+                await ProductStorage.SaveAsync(products.ToList());
+            }
+        }
+
     }
+
+    // ✅ Converter für Text des Favoriten-Buttons
+    public class FavoriteTextConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (bool)value ? "Entfernen ❌" : "Favorit ⭐";
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    // ✅ Converter für Hintergrundfarbe des Favoriten-Buttons
+    public class FavoriteColorConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (bool)value ? Colors.Gray : Colors.Gold;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+
 }
