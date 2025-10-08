@@ -292,7 +292,7 @@ namespace MedicalObjectScanner
                     var day = int.Parse(yymmdd.Substring(4, 2));
 
                     var date = new DateTime(year, month, day);
-                    return date.ToString("yyyy-MM-dd");
+                    return date.ToString("dd-MM-yyyy");
                 }
                 else if (yymmdd.Length == 8)
                 {
@@ -301,7 +301,7 @@ namespace MedicalObjectScanner
                     var day = int.Parse(yymmdd.Substring(6, 2));
 
                     var date = new DateTime(year, month, day);
-                    return date.ToString("yyyy-MM-dd");
+                    return date.ToString("dd-MM-yyyy");
                 }
             }
             catch (Exception ex)
