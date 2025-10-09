@@ -17,25 +17,54 @@ namespace MedicalObjectScanner
 
         private MedicalProductData ParseGS1Data(string data)
         {
+            Debug.WriteLine($"========== START PARSING ==========");
             Debug.WriteLine($"Raw data to parse: {data}");
+            Debug.WriteLine($"Raw data length: {data.Length}");
+
+            // Show character by character for debugging
+            for (int i = 0; i < data.Length; i++)
+            {
+                char c = data[i];
+                if (char.IsControl(c))
+                {
+                    Debug.WriteLine($"Position {i}: [CONTROL CHAR: 0x{((int)c):X2}]");
+                }
+                else
+                {
+                    Debug.WriteLine($"Position {i}: '{c}' (0x{((int)c):X2})");
+                }
+            }
+
             var productData = new MedicalProductData();
 
-            // Try both parsing methods and use the one that gives better results
+            // Try both parsing methods
             var fieldsWithParentheses = ExtractGS1FieldsWithParentheses(data);
             var fieldsWithoutParentheses = ExtractGS1FieldsWithoutParentheses(data);
+
+            Debug.WriteLine($"\nFields with parentheses: {fieldsWithParentheses.Count}");
+            foreach (var f in fieldsWithParentheses)
+            {
+                Debug.WriteLine($"  (Par) AI {f.Key}: '{f.Value}'");
+            }
+
+            Debug.WriteLine($"\nFields without parentheses: {fieldsWithoutParentheses.Count}");
+            foreach (var f in fieldsWithoutParentheses)
+            {
+                Debug.WriteLine($"  (NoPar) AI {f.Key}: '{f.Value}'");
+            }
 
             // Use whichever method found more valid fields
             var fields = fieldsWithParentheses.Count >= fieldsWithoutParentheses.Count
                 ? fieldsWithParentheses
                 : fieldsWithoutParentheses;
 
-            Debug.WriteLine("Extracted fields:");
+            Debug.WriteLine("\n========== SELECTED FIELDS ==========");
             foreach (var field in fields)
             {
-                Debug.WriteLine($"AI: {field.Key}, Value: {field.Value}");
+                Debug.WriteLine($"AI: {field.Key}, Value: '{field.Value}'");
             }
 
-            // Try to get each field with fallback
+            // Try to get each field
             string gtin = fields.GetValueOrDefault("01");
             string expiry = fields.GetValueOrDefault("17");
             string lot = fields.GetValueOrDefault("10");
@@ -54,23 +83,23 @@ namespace MedicalObjectScanner
             productData.SerialNumber = CleanSerialNumber(serial);
 
             // Log the final parsed data
-            Debug.WriteLine("Final parsed data:");
+            Debug.WriteLine("\n========== FINAL PARSED DATA ==========");
             Debug.WriteLine($"GTIN: {productData.GTIN}");
             Debug.WriteLine($"Expiry: {productData.ExpiryDate}");
             Debug.WriteLine($"Lot: {productData.LotNumber}");
             Debug.WriteLine($"Serial: {productData.SerialNumber}");
+            Debug.WriteLine($"========== END PARSING ==========\n");
 
             return productData;
         }
 
         private string ExtractGTINFromAlternateFormat(string data)
         {
-            // Look for common GTIN patterns
             var patterns = new[]
             {
-                @"\b\d{14}\b",           // Basic 14-digit number
-                @"GTIN[:\s]*(\d{14})",   // GTIN: followed by 14 digits
-                @"01[\s\-]*(\d{14})"     // 01 followed by 14 digits
+                @"\b\d{14}\b",
+                @"GTIN[:\s]*(\d{14})",
+                @"01[\s\-]*(\d{14})"
             };
 
             foreach (var pattern in patterns)
@@ -90,40 +119,31 @@ namespace MedicalObjectScanner
             var result = new Dictionary<string, string>();
             int index = 0;
 
+            Debug.WriteLine("\n--- Parsing with PARENTHESES method ---");
+
             while (index < data.Length)
             {
-                // Find next opening parenthesis
                 int openParen = data.IndexOf('(', index);
                 if (openParen == -1) break;
 
-                // Find corresponding closing parenthesis
                 int closeParen = data.IndexOf(')', openParen);
                 if (closeParen == -1) break;
 
-                // Extract AI (Application Identifier)
-                if (closeParen - openParen < 3) // Need at least 2 chars for AI
-                {
-                    index = closeParen + 1;
-                    continue;
-                }
+                string ai = data.Substring(openParen + 1, closeParen - openParen - 1);
+                string normalizedAI = ai.Length >= 2 ? ai.Substring(0, 2) : ai;
 
-                string ai = data.Substring(openParen + 1, 2);
-
-                // Move to value position
                 index = closeParen + 1;
                 if (index >= data.Length) break;
 
-                // Find end of value (next opening parenthesis or end of string)
                 int nextOpen = data.IndexOf('(', index);
                 if (nextOpen == -1) nextOpen = data.Length;
 
-                // Extract value
                 string value = data.Substring(index, nextOpen - index).Trim();
 
-                // Store if we got a valid AI and non-empty value
                 if (!string.IsNullOrEmpty(ai) && !string.IsNullOrEmpty(value))
                 {
-                    result[ai] = value;
+                    result[normalizedAI] = value;
+                    Debug.WriteLine($"[PARENTHESES] AI: {normalizedAI}, Value: '{value}'");
                 }
 
                 index = nextOpen;
@@ -137,12 +157,33 @@ namespace MedicalObjectScanner
             var result = new Dictionary<string, string>();
             int index = 0;
 
-            // Remove any FNC1 or similar prefixes
-            if (data.StartsWith("]d2")) data = data.Substring(3);
+            Debug.WriteLine("\n--- Parsing WITHOUT parentheses method ---");
+
+            // Remove FNC1 prefixes
+            if (data.StartsWith("]d2"))
+            {
+                data = data.Substring(3);
+                Debug.WriteLine($"Removed ]d2 prefix");
+            }
+            if (data.StartsWith("]C1"))
+            {
+                data = data.Substring(3);
+                Debug.WriteLine($"Removed ]C1 prefix");
+            }
+
+            // Track which AIs we've already found to avoid duplicates
+            var foundAIs = new HashSet<string>();
 
             while (index < data.Length - 1)
             {
-                // Try to identify AI at current position
+                // Skip non-digits
+                if (!char.IsDigit(data[index]))
+                {
+                    index++;
+                    continue;
+                }
+
+                // Look for AI
                 if (!char.IsDigit(data[index]) || !char.IsDigit(data[index + 1]))
                 {
                     index++;
@@ -150,48 +191,111 @@ namespace MedicalObjectScanner
                 }
 
                 string ai = data.Substring(index, 2);
-                index += 2;
+
+                Debug.WriteLine($"\n--- Position {index}: Checking AI '{ai}' ---");
+                Debug.WriteLine($"Remaining: '{data.Substring(index)}'");
 
                 if (!IsValidAI(ai))
                 {
+                    Debug.WriteLine($"'{ai}' is NOT valid, skipping");
+                    index++;
                     continue;
                 }
 
-                // Handle different AI types
+                // Skip if we already found this AI (prevents duplicates)
+                if (foundAIs.Contains(ai))
+                {
+                    Debug.WriteLine($"Already found AI '{ai}', skipping");
+                    index++;
+                    continue;
+                }
+
+                Debug.WriteLine($"'{ai}' is VALID");
+                index += 2;
+                foundAIs.Add(ai);
+
                 switch (ai)
                 {
                     case "01": // GTIN - fixed 14 digits
                         if (index + 14 <= data.Length)
                         {
-                            result[ai] = data.Substring(index, 14);
+                            string gtinValue = data.Substring(index, 14);
+                            result[ai] = gtinValue;
+                            Debug.WriteLine($"[AI 01 GTIN] Extracted: '{gtinValue}'");
                             index += 14;
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[AI 01 GTIN] Not enough characters remaining");
                         }
                         break;
 
                     case "17": // Expiry Date - fixed 6 digits
                         if (index + 6 <= data.Length)
                         {
-                            result[ai] = data.Substring(index, 6);
+                            string expiryValue = data.Substring(index, 6);
+                            result[ai] = expiryValue;
+                            Debug.WriteLine($"[AI 17 EXPIRY] Extracted: '{expiryValue}'");
                             index += 6;
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"[AI 17 EXPIRY] Not enough characters remaining");
                         }
                         break;
 
                     case "10": // Lot Number - variable length
-                    case "21": // Serial Number - variable length
                         {
-                            // Find next AI or group separator
-                            int nextAI = FindNextAIOrSeparator(data, index);
-                            int length = (nextAI == -1) ? data.Length - index : nextAI - index;
+                            Debug.WriteLine($"[AI 10 LOT] Starting from position {index}");
+                            Debug.WriteLine($"[AI 10 LOT] Remaining data: '{data.Substring(index)}'");
+
+                            // Look for GS1 separator or next AI
+                            int endPos = FindVariableLengthEnd(data, index);
+                            int length = endPos - index;
+
+                            Debug.WriteLine($"[AI 10 LOT] End position: {endPos}, Length: {length}");
 
                             if (length > 0)
                             {
-                                string value = data.Substring(index, length)
-                                                 .TrimEnd('\u001d', '\u001e', '\u001f', ' ');
+                                string value = data.Substring(index, length);
+                                Debug.WriteLine($"[AI 10 LOT] Raw value: '{value}'");
+
+                                value = CleanValue(value);
+                                Debug.WriteLine($"[AI 10 LOT] Cleaned value: '{value}'");
+
                                 if (!string.IsNullOrEmpty(value))
                                 {
                                     result[ai] = value;
                                 }
-                                index += length;
+                                index = endPos;
+                            }
+                        }
+                        break;
+
+                    case "21": // Serial Number - variable length
+                        {
+                            Debug.WriteLine($"[AI 21 SERIAL] Starting from position {index}");
+                            Debug.WriteLine($"[AI 21 SERIAL] Remaining data: '{data.Substring(index)}'");
+
+                            // Look for GS1 separator or next AI
+                            int endPos = FindVariableLengthEnd(data, index);
+                            int length = endPos - index;
+
+                            Debug.WriteLine($"[AI 21 SERIAL] End position: {endPos}, Length: {length}");
+
+                            if (length > 0)
+                            {
+                                string value = data.Substring(index, length);
+                                Debug.WriteLine($"[AI 21 SERIAL] Raw value: '{value}'");
+
+                                value = CleanValue(value);
+                                Debug.WriteLine($"[AI 21 SERIAL] Cleaned value: '{value}'");
+
+                                if (!string.IsNullOrEmpty(value))
+                                {
+                                    result[ai] = value;
+                                }
+                                index = endPos;
                             }
                         }
                         break;
@@ -200,6 +304,7 @@ namespace MedicalObjectScanner
                 // Skip separator if present
                 if (index < data.Length && IsGS1Separator(data[index]))
                 {
+                    Debug.WriteLine($"Skipping GS1 separator at position {index}");
                     index++;
                 }
             }
@@ -207,85 +312,108 @@ namespace MedicalObjectScanner
             return result;
         }
 
+        private int FindVariableLengthEnd(string data, int startIndex)
+        {
+            Debug.WriteLine($"    [FindEnd] Searching from position {startIndex}");
+
+            // First, look for explicit GS1 separator
+            for (int i = startIndex; i < data.Length; i++)
+            {
+                if (IsGS1Separator(data[i]))
+                {
+                    Debug.WriteLine($"    [FindEnd] Found separator at {i}");
+                    return i;
+                }
+            }
+
+            // If no separator, look for next AI with more strict validation
+            for (int i = startIndex + 1; i < data.Length - 1; i++) // Start from +1 to avoid immediate match
+            {
+                if (char.IsDigit(data[i]) && char.IsDigit(data[i + 1]))
+                {
+                    string potentialAI = data.Substring(i, 2);
+
+                    if (IsValidAI(potentialAI))
+                    {
+                        // Additional check: make sure we have read at least a minimum amount
+                        int distanceFromStart = i - startIndex;
+
+                        // Lot numbers and serials are usually at least 3 characters
+                        if (distanceFromStart >= 3)
+                        {
+                            Debug.WriteLine($"    [FindEnd] Found next AI '{potentialAI}' at {i} (distance: {distanceFromStart})");
+                            return i;
+                        }
+                        else
+                        {
+                            Debug.WriteLine($"    [FindEnd] Potential AI '{potentialAI}' at {i} too close (distance: {distanceFromStart})");
+                        }
+                    }
+                }
+            }
+
+            // No separator or next AI found, use end of string
+            Debug.WriteLine($"    [FindEnd] No separator/AI found, using end of string: {data.Length}");
+            return data.Length;
+        }
+
+        private string CleanValue(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+
+            var cleaned = value
+                .Replace("\u001d", "")
+                .Replace("\u001e", "")
+                .Replace("\u001f", "")
+                .Replace("\u0000", "")
+                .Replace("\u0001", "")
+                .Replace("\u0002", "")
+                .Replace("\u0003", "")
+                .Replace("\u0004", "")
+                .TrimEnd();
+
+            return cleaned;
+        }
+
         private bool IsGS1Separator(char c)
         {
-            return c == '\u001d' || c == '\u001e' || c == '\u001f';
+            return c == '\u001d' || c == '\u001e' || c == '\u001f' || c == '\u0000' ||
+                   c == '\u0001' || c == '\u0002' || c == '\u0003' || c == '\u0004';
         }
 
         private bool IsValidAI(string ai)
         {
-            return ai == "01" || ai == "17" || ai == "10" || ai == "21" || ai == "30" || ai == "240" || ai == "250";
-        }
-
-
-        private int FindNextAIOrSeparator(string data, int startIndex)
-        {
-            for (int i = startIndex; i < data.Length; i++)
-            {
-                // Check for GS1 separator
-                if (IsGS1Separator(data[i]))
-                {
-                    return i;
-                }
-
-                // Check for next valid AI
-                if (i + 1 < data.Length &&
-                    char.IsDigit(data[i]) &&
-                    char.IsDigit(data[i + 1]))
-                {
-                    string potentialAI = data.Substring(i, 2);
-                    if (IsValidAI(potentialAI))
-                    {
-                        return i;
-                    }
-                }
-            }
-            return -1;
+            var validAIs = new[] { "01", "17", "10", "21", "30", "37", "240", "250", "251", "253", "254", "400", "401", "402", "403" };
+            return validAIs.Contains(ai);
         }
 
         private string CleanGTIN(string gtin)
         {
             if (string.IsNullOrWhiteSpace(gtin)) return string.Empty;
-
-            // Keep only digits
             var cleanGtin = new string(gtin.Where(char.IsDigit).ToArray());
-
-            // Must be exactly 14 digits
             return cleanGtin.Length == 14 ? cleanGtin : string.Empty;
         }
 
         private string CleanLotNumber(string lot)
         {
             if (string.IsNullOrWhiteSpace(lot)) return string.Empty;
-
-            // Remove GS1 separators and whitespace, but keep other characters
-            return lot.Replace("\u001d", "")
-                     .Replace("\u001e", "")
-                     .Replace("\u001f", "")
-                     .Trim();
+            return CleanValue(lot);
         }
 
         private string CleanSerialNumber(string serial)
         {
             if (string.IsNullOrWhiteSpace(serial)) return string.Empty;
-
-            // Remove GS1 separators and whitespace, but keep other characters
-            return serial.Replace("\u001d", "")
-                        .Replace("\u001e", "")
-                        .Replace("\u001f", "")
-                        .Trim();
+            return CleanValue(serial);
         }
 
         private string ParseDate(string yymmdd)
         {
             if (string.IsNullOrWhiteSpace(yymmdd)) return string.Empty;
 
-            // Keep only digits
             yymmdd = new string(yymmdd.Where(char.IsDigit).ToArray());
 
             try
             {
-                // Handle both 6-digit and 8-digit formats
                 if (yymmdd.Length == 6)
                 {
                     var year = int.Parse("20" + yymmdd.Substring(0, 2));
@@ -328,7 +456,6 @@ namespace MedicalObjectScanner
                 if (string.IsNullOrEmpty(medicalData.GTIN)) missingFields.Add("GTIN");
                 if (string.IsNullOrEmpty(medicalData.ExpiryDate)) missingFields.Add("Expiry Date");
                 if (string.IsNullOrEmpty(medicalData.LotNumber)) missingFields.Add("Lot Number");
-                //   if (string.IsNullOrEmpty(medicalData.SerialNumber)) missingFields.Add("Serial Number"); Damit Serien Nummer Optional ist da es die nicht immer gibt 
 
                 if (!missingFields.Any())
                 {
@@ -347,7 +474,6 @@ namespace MedicalObjectScanner
                         }
                     });
                 }
-
                 else
                 {
                     await MainThread.InvokeOnMainThreadAsync(() =>
