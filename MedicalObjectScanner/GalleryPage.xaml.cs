@@ -21,6 +21,33 @@ namespace MedicalObjectScanner
 
             if (!Resources.ContainsKey("FavoriteColorConverter"))
                 Resources.Add("FavoriteColorConverter", new FavoriteColorConverter());
+
+            WebViewControl.Source = "https://go-upc.com/";
+
+            WebViewControl.Navigated += async (s, e) =>
+            {
+                string js = @"
+                let infoBox = document.querySelector('.alert.alert-info');
+                if (infoBox) {
+                    infoBox.style.display = 'none';
+                }
+
+                let navId = document.getElementById('mobile-nav');
+                  if (navId) {
+                  navId.style.display = 'none';
+                }
+            ";
+
+                try
+                {
+                    await WebViewControl.EvaluateJavaScriptAsync(js);
+                }
+                catch (Exception ex)
+                {
+                    await DisplayAlert("Fehler beim Ausblenden", ex.Message, "OK");
+                }
+            };
+
         }
 
         private async void LoadProducts()
@@ -31,6 +58,33 @@ namespace MedicalObjectScanner
             ProductsListView.ItemsSource = products;
         }
 
+
+        private async void ProductsListView_ItemSelected(object sender, SelectedItemChangedEventArgs e)
+        {
+            if (e.SelectedItem is MedicalProductData selected)
+            {
+                string details =
+                    $"GTIN: {selected.GTIN}\n" +
+                    $"LOT: {selected.LotNumber}\n" +
+                    $"EXP: {selected.ExpiryDate}\n" +
+                    $"Serial: {selected.SerialNumber}";
+
+                bool copy = await DisplayAlert("Produktdetails", details, "Copy", "OK");
+
+                if (copy)
+                {
+                    await Clipboard.SetTextAsync(details);
+                    await DisplayAlert("Kopiert", "Die Produktdaten wurden in die Zwischenablage kopiert.", "OK");
+                }
+
+                // WebView aktualisieren
+                string gtin = selected.GTIN;
+                string searchUrl = $"https://go-upc.com/search?q={gtin}";
+                WebViewControl.Source = searchUrl;
+
+                ProductsListView.SelectedItem = null;
+            }
+        }
 
         private void SortProducts()
         {
@@ -44,21 +98,6 @@ namespace MedicalObjectScanner
                 products.Add(item);
         }
 
-
-        private void ProductsListView_ItemSelected(object sender, SelectedItemChangedEventArgs e)
-        {
-            if (e.SelectedItem is MedicalProductData selected)
-            {
-                DisplayAlert("Produktdetails",
-                    $"GTIN: {selected.GTIN}\n" +
-                    $"LOT: {selected.LotNumber}\n" +
-                    $"EXP: {selected.ExpiryDate}\n" +
-                    $"Serial: {selected.SerialNumber}",
-                    "OK");
-
-                ((ListView)sender).SelectedItem = null;
-            }
-        }
 
         private async void OnDeleteSwipeItemInvoked(object sender, EventArgs e)
         {

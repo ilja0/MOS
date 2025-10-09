@@ -4,7 +4,7 @@
              xmlns:local="clr-namespace:MedicalObjectScanner"
              x:Class="MedicalObjectScanner.GalleryPage"
              Title="MOS Gallery">
-
+   
     <ContentPage.Resources>
         <local:FavoriteTextConverter x:Key="FavoriteTextConverter" />
         <local:FavoriteColorConverter x:Key="FavoriteColorConverter" />
@@ -79,6 +79,10 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+            <Grid HeightRequest="300">
+                <WebView x:Name="WebViewControl" />
+            </Grid>
+
 
         </StackLayout>
     </ContentPage.Content>
