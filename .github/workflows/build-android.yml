@@ -1,0 +1,35 @@
+name: Build MAUI Android (.NET 9)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v3
+
+    - name: ⚙️ Setup .NET 9 SDK
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '9.0.x'
+
+    - name: 📦 Install MAUI workload
+      run: dotnet workload install maui
+
+    - name: 🧱 Restore dependencies
+      run: dotnet restore
+
+    - name: 🏗️ Publish .AAB (Android App Bundle)
+      run: dotnet publish ./MedicalObjectScanner.csproj -f net9.0-android -c Release -p:AndroidPackageFormat=aab
+
+    - name: 📤 Upload .aab as artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: app-bundle
+        path: |
+          **/bin/Release/net9.0-android/**/*.aab
