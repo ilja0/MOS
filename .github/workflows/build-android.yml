@@ -22,7 +22,7 @@ jobs:
       run: dotnet workload install maui
 
     - name: 🧱 Restore dependencies
-      run: dotnet restore
+      run: dotnet restore MedicalObjectScanner/MedicalObjectScanner.sln
 
     - name: 🏗️ Publish .AAB (Android App Bundle)
       run: dotnet publish ./MedicalObjectScanner.csproj -f net9.0-android -c Release -p:AndroidPackageFormat=aab
