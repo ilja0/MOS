@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Maui.Controls;
 
 namespace MedicalObjectScanner
@@ -14,50 +15,50 @@ namespace MedicalObjectScanner
         public GalleryPage()
         {
             InitializeComponent();
-            LoadProducts();
 
+            // ✅ Converter registrieren
             if (!Resources.ContainsKey("FavoriteTextConverter"))
                 Resources.Add("FavoriteTextConverter", new FavoriteTextConverter());
 
             if (!Resources.ContainsKey("FavoriteColorConverter"))
                 Resources.Add("FavoriteColorConverter", new FavoriteColorConverter());
 
-            WebViewControl.Source = "https://go-upc.com/";
+           
 
-            WebViewControl.Navigated += async (s, e) =>
-            {
-                string js = @"
-                let infoBox = document.querySelector('.alert.alert-info');
-                if (infoBox) {
-                    infoBox.style.display = 'none';
-                }
-
-                let navId = document.getElementById('mobile-nav');
-                  if (navId) {
-                  navId.style.display = 'none';
-                }
-            ";
-
-                try
-                {
-                    await WebViewControl.EvaluateJavaScriptAsync(js);
-                }
-                catch (Exception ex)
-                {
-                    await DisplayAlert("Fehler beim Ausblenden", ex.Message, "OK");
-                }
-            };
-
+            // ✅ Produkte laden
+            LoadProducts();
         }
 
+        // ✅ LoadProducts Methode
         private async void LoadProducts()
         {
-            var loadedProducts = await ProductStorage.LoadAsync();
-            products = new ObservableCollection<MedicalProductData>(loadedProducts);
-            SortProducts(); // 🔥 SORTIERUNG DIREKT HIER
-            ProductsListView.ItemsSource = products;
-        }
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("📦 Loading products...");
 
+                var loadedProducts = await ProductStorage.LoadAsync();
+
+                System.Diagnostics.Debug.WriteLine($"✅ Loaded {loadedProducts.Count} products");
+
+                products = new ObservableCollection<MedicalProductData>(loadedProducts);
+                ProductsListView.ItemsSource = products;
+
+                SortProducts();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Error loading products: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack: {ex.StackTrace}");
+
+                // Leere Liste anzeigen statt abzustürzen
+                products = new ObservableCollection<MedicalProductData>();
+                ProductsListView.ItemsSource = products;
+
+                await DisplayAlert("Fehler",
+                    "Produkte konnten nicht geladen werden: " + ex.Message,
+                    "OK");
+            }
+        }
 
         private async void ProductsListView_ItemSelected(object sender, SelectedItemChangedEventArgs e)
         {
@@ -77,11 +78,6 @@ namespace MedicalObjectScanner
                     await DisplayAlert("Kopiert", "Die Produktdaten wurden in die Zwischenablage kopiert.", "OK");
                 }
 
-                // WebView aktualisieren
-                string gtin = selected.GTIN;
-                string searchUrl = $"https://go-upc.com/search?q={gtin}";
-                WebViewControl.Source = searchUrl;
-
                 ProductsListView.SelectedItem = null;
             }
         }
@@ -89,8 +85,8 @@ namespace MedicalObjectScanner
         private void SortProducts()
         {
             var sorted = products
-                .OrderByDescending(p => p.IsFavorite) // true (1) zuerst
-                .ThenByDescending(p => p.ScannedAt)   // neueste zuerst
+                .OrderByDescending(p => p.IsFavorite)
+                .ThenByDescending(p => p.ScannedAt)
                 .ToList();
 
             products.Clear();
@@ -98,34 +94,95 @@ namespace MedicalObjectScanner
                 products.Add(item);
         }
 
-
         private async void OnDeleteSwipeItemInvoked(object sender, EventArgs e)
         {
-            if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData productToDelete)
+            try
             {
-                bool confirm = await DisplayAlert("Löschen", $"Produkt mit GTIN {productToDelete.GTIN} wirklich löschen?", "Ja", "Nein");
-                if (confirm)
+                if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData productToDelete)
                 {
-                    products.Remove(productToDelete);
-                    await ProductStorage.SaveAsync(products.ToList());
+                    bool confirm = await DisplayAlert("Löschen",
+                        $"Produkt mit GTIN {productToDelete.GTIN} wirklich löschen?",
+                        "Ja", "Nein");
+
+                    if (confirm)
+                    {
+                        // ✅ Zuerst aus der UI-Liste entfernen
+                        products.Remove(productToDelete);
+
+                        // ✅ Dann auf dem Main Thread speichern
+                        await MainThread.InvokeOnMainThreadAsync(async () =>
+                        {
+                            try
+                            {
+                                await ProductStorage.SaveAsync(products.ToList());
+                                await DisplayAlert("Gelöscht", "Produkt wurde erfolgreich gelöscht.", "OK");
+                            }
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"❌ Save Error: {ex.Message}");
+
+                                // ✅ Bei Fehler wieder zur Liste hinzufügen
+                                products.Add(productToDelete);
+                                SortProducts();
+
+                                await DisplayAlert("Fehler",
+                                    "Produkt konnte nicht gelöscht werden: " + ex.Message,
+                                    "OK");
+                            }
+                        });
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Delete Error: {ex.Message}");
+                await DisplayAlert("Fehler", "Beim Löschen ist ein Fehler aufgetreten: " + ex.Message, "OK");
             }
         }
 
         private async void OnFavoriteSwipeItemInvoked(object sender, EventArgs e)
         {
-            if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData product)
+            try
             {
-                product.IsFavorite = !product.IsFavorite;
-                SortProducts();
-                await ProductStorage.SaveAsync(products.ToList());
+                if (sender is SwipeItemView swipeItemView && swipeItemView.BindingContext is MedicalProductData product)
+                {
+                    // Zustand umschalten
+                    product.IsFavorite = !product.IsFavorite;
+
+                    // UI sofort aktualisieren
+                    SortProducts();
+
+                    // Im Hintergrund speichern
+                    await MainThread.InvokeOnMainThreadAsync(async () =>
+                    {
+                        try
+                        {
+                            await ProductStorage.SaveAsync(products.ToList());
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"❌ Save Favorite Error: {ex.Message}");
+
+                            // Bei Fehler Zustand zurücksetzen
+                            product.IsFavorite = !product.IsFavorite;
+                            SortProducts();
+
+                            await DisplayAlert("Fehler",
+                                "Favorit konnte nicht gespeichert werden.",
+                                "OK");
+                        }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"❌ Favorite Toggle Error: {ex.Message}");
+                await DisplayAlert("Fehler", "Beim Favorisieren ist ein Fehler aufgetreten.", "OK");
             }
         }
+    } // ✅ DIESE KLAMMER WAR FEHLEND - Schließt GalleryPage Klasse
 
-    }
-
-
-
+    // ✅ Converter Klassen
     public class StarTextConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -139,8 +196,6 @@ namespace MedicalObjectScanner
         }
     }
 
-
-    // ✅ Converter für Text des Favoriten-Buttons
     public class FavoriteTextConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -154,7 +209,6 @@ namespace MedicalObjectScanner
         }
     }
 
-    // ✅ Converter für Hintergrundfarbe des Favoriten-Buttons
     public class FavoriteColorConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -167,6 +221,4 @@ namespace MedicalObjectScanner
             throw new NotImplementedException();
         }
     }
-
-
 }

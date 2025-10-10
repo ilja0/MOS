@@ -463,6 +463,18 @@ namespace MedicalObjectScanner
                     {
                         try
                         {
+                            ResultLabel.Text = "Lade Produktinformationen...";
+
+                            // ✅ WICHTIG: ProductInfoFetcher (nicht ProductNameFetcher)
+                            var fetcher = new ProductInfoFetcher();
+                            var productInfo = await fetcher.GetProductInfoAsync(medicalData.GTIN);
+
+                            medicalData.ProductName = productInfo.Name;
+                            medicalData.ImageUrl = productInfo.ImageUrl;
+
+                            Debug.WriteLine($"✅ Produktname: {medicalData.ProductName}");
+                            Debug.WriteLine($"✅ Bild-URL: {medicalData.ImageUrl}");
+
                             Vibration.Default.Vibrate(TimeSpan.FromMilliseconds(200));
                             await ProductStorage.AddAsync(medicalData);
                             await Navigation.PushAsync(new ItemPage(medicalData));
