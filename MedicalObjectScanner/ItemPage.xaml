@@ -36,6 +36,34 @@
             HorizontalOptions="Center" />
 
         <!-- In ItemPage.xaml -->
+        <Frame Grid.Column="0"
+       WidthRequest="70"
+       HeightRequest="70"
+       CornerRadius="8"
+       Padding="0"
+       IsClippedToBounds="True"
+       BackgroundColor="White"
+       VerticalOptions="Start">
+            <Image Source="{Binding ImageUrl}"
+           Aspect="AspectFill"
+           WidthRequest="70"
+           HeightRequest="70">
+                <Image.Triggers>
+                    <!-- Fallback wenn kein Bild -->
+                    <DataTrigger TargetType="Image"
+                         Binding="{Binding ImageUrl}"
+                         Value="{x:Null}">
+                        <Setter Property="Source" Value="dotnet_bot.png" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Image"
+                         Binding="{Binding ImageUrl}"
+                         Value="">
+                        <Setter Property="Source" Value="dotnet_bot.png" />
+                    </DataTrigger>
+                </Image.Triggers>
+            </Image>
+        </Frame>
+        <Label Text="{Binding ProductName, FallbackValue='Unbekannt'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
         <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
         <Label Text="{Binding ExpiryDate, StringFormat='Ablaufdatum: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
         <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" Style="{StaticResource SubHeadline}" Scale="0.7" />
