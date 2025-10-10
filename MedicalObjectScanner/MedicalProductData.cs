@@ -27,6 +27,11 @@ namespace MedicalObjectScanner
         ? "Keine Seriennummer vorhanden"
         : $"Seriennummer: {SerialNumber}";
 
+
+
+        public string StarDisplay => IsFavorite ? "⭐" : "";
+
+
     }
 
 

@@ -8,6 +8,7 @@
     <ContentPage.Resources>
         <local:FavoriteTextConverter x:Key="FavoriteTextConverter" />
         <local:FavoriteColorConverter x:Key="FavoriteColorConverter" />
+        <local:StarTextConverter x:Key="StarTextConverter" />
     </ContentPage.Resources>
 
     <ContentPage.Content>
@@ -67,7 +68,8 @@
                                        BorderColor="#6E00FF"
                                        BackgroundColor="#302F2F">
                                     <StackLayout>
-                                        <Label Text="{Binding GTIN}" FontAttributes="Bold" FontSize="16" />
+                                        <Label Text="{Binding IsFavorite, Converter={StaticResource StarTextConverter}}" FontSize="14" />
+                                        <Label Text="{Binding GTIN, StringFormat='GTIN: {0}'}" FontSize="14" />
                                         <Label Text="{Binding LotNumber, StringFormat='LOT: {0}'}" FontSize="14" />
                                         <Label Text="{Binding ExpiryDate, StringFormat='EXP: {0}'}" FontSize="14" />
                                         <Label Text="{Binding SerialNumber, StringFormat='Serial: {0}'}" FontSize="14" />
